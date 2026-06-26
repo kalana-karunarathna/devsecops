@@ -1,0 +1,13 @@
+# ==============================================================
+# Jerney Blog Platform - Kubernetes Manifest (Single File)
+# Includes: Namespace, Secrets, PVC (EBS), DB, Backend, Frontend
+# ==============================================================
+
+# ---- Namespace ----
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: jerney
+  labels:
+    app.kubernetes.io/part-of: jerney
+

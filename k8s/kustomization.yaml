@@ -1,0 +1,16 @@
+resources:
+  - 00-namespace.yaml
+  - 01-db-secret.yaml
+  - 02-storageclass.yaml
+  - 03-db-pvc.yaml
+  - 04-db-deployment.yaml
+  - 05-db-service.yaml
+  - 06-backend-deployment.yaml
+  - 07-backend-service.yaml
+  - 08-frontend-deployment.yaml
+  - 09-frontend-service.yaml
+  - 10-networkpolicy-db.yaml
+  - 11-networkpolicy-backend.yaml
+  - 12-ingressclassparams.yaml
+  - 13-ingressclass.yaml
+  - 14-jerney-ingress.yaml
