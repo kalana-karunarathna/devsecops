@@ -82,3 +82,55 @@ module "eks" {
   # Allow current caller (your IAM user/role) to manage the cluster
   enable_cluster_creator_admin_permissions = true
 }
+
+
+# CloudWatch Observability for EKS
+
+
+data "aws_iam_policy_document" "cloudwatch_pod_identity_assume_role" {
+  statement {
+    effect = "Allow"
+
+    principals {
+      type        = "Service"
+      identifiers = ["pods.eks.amazonaws.com"]
+    }
+
+    actions = [
+      "sts:AssumeRole",
+      "sts:TagSession"
+    ]
+  }
+}
+
+resource "aws_iam_role" "cloudwatch_observability_pod_identity" {
+  name               = "jerney-cloudwatch-observability-pod-identity"
+  assume_role_policy = data.aws_iam_policy_document.cloudwatch_pod_identity_assume_role.json
+
+  tags = {
+    Project = "jerney"
+  }
+}
+
+resource "aws_iam_role_policy_attachment" "cloudwatch_agent_server_policy" {
+  role       = aws_iam_role.cloudwatch_observability_pod_identity.name
+  policy_arn = "arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy"
+}
+
+resource "aws_eks_addon" "cloudwatch_observability" {
+  cluster_name = module.eks.cluster_name
+  addon_name   = "amazon-cloudwatch-observability"
+
+  pod_identity_association {
+    service_account = "cloudwatch-agent"
+    role_arn        = aws_iam_role.cloudwatch_observability_pod_identity.arn
+  }
+
+  depends_on = [
+    aws_iam_role_policy_attachment.cloudwatch_agent_server_policy
+  ]
+
+  tags = {
+    Project = "jerney"
+  }
+}
