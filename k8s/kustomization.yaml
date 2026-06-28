@@ -1,6 +1,5 @@
 resources:
   - 00-namespace.yaml
-  - 01-db-secret.yaml
   - 02-storageclass.yaml
   - 03-db-pvc.yaml
   - 04-db-deployment.yaml
@@ -14,3 +13,4 @@ resources:
   - 12-ingressclassparams.yaml
   - 13-ingressclass.yaml
   - 14-jerney-ingress.yaml
+  - 15-vault-secret-sync.yaml
