@@ -58,6 +58,10 @@ module "eks" {
   cluster_endpoint_public_access  = true
   cluster_endpoint_private_access = true
 
+  cluster_endpoint_public_access_cidrs = [
+    "175.157.42.211/32"
+  ]
+
   # Auth mode required for Auto Mode
   authentication_mode = "API"
 

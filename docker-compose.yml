@@ -6,8 +6,10 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: jerney_user
-      POSTGRES_PASSWORD: jerney_pass_2026
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
       POSTGRES_DB: jerney_db
+    secrets:
+      - db_password
     ports:
       - "5432:5432"
     volumes:
@@ -33,10 +35,12 @@ services:
     environment:
       PORT: "5000"
       DB_USER: jerney_user
-      DB_PASSWORD: jerney_pass_2026
+      DB_PASSWORD_FILE: /run/secrets/db_password
       DB_HOST: db
       DB_PORT: "5432"
       DB_NAME: jerney_db
+    secrets:
+      - db_password
     expose:
       - "5000"
     depends_on:
@@ -66,3 +70,7 @@ services:
 volumes:
   pgdata:
     driver: local
+
+secrets:
+  db_password:
+    file: ./secrets/db_password.txt

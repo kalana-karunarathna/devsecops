@@ -1,8 +1,20 @@
+const fs = require('fs');
 const { Pool } = require('pg');
+
+function readSecretFile(filePath) {
+  if (!filePath) return undefined;
+
+  try {
+    return fs.readFileSync(filePath, 'utf8').trim();
+  } catch (error) {
+    console.warn(`Secret file could not be read: ${filePath}`);
+    return undefined;
+  }
+}
 
 const pool = new Pool({
   user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
+  password: readSecretFile(process.env.DB_PASSWORD_FILE) || process.env.DB_PASSWORD,
   host: process.env.DB_HOST,
   port: parseInt(process.env.DB_PORT, 10),
   database: process.env.DB_NAME,
@@ -33,7 +45,7 @@ async function initDB() {
       );
     `);
 
-    console.log('✅ Database tables initialized');
+    console.log('Database tables initialized');
   } finally {
     client.release();
   }

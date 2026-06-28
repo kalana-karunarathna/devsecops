@@ -150,6 +150,18 @@ npm run dev
 
 The Vite dev server starts on `http://localhost:3000` and proxies `/api` requests to the backend at `http://localhost:5000`.
 
+## 🐳 Local Development (Docker Compose)
+
+Create the local PostgreSQL password secret before starting Docker Compose:
+
+```bash
+mkdir -p secrets
+cp secrets/db_password.txt.example secrets/db_password.txt
+# edit secrets/db_password.txt
+```
+
+Do not commit `secrets/db_password.txt`; it is ignored by Git and should contain only your local database password.
+
 ---
 
 ## 📡 API Endpoints
@@ -177,4 +189,3 @@ The Vite dev server starts on `http://localhost:3000` and proxies `/api` request
 | `devops` | Full DevSecOps — Docker, Kubernetes (EKS), Terraform, CI/CD pipeline, security scanning |
 
 ---
-
