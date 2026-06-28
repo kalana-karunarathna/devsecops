@@ -1,9 +1,6 @@
-# ==============================================================
-# Jerney - DevSecOps CI/CD Pipeline
-# ==============================================================
 # Triggers on every push and pull request.
 # Stages: Lint → SCA → Build → Image Scan → IaC Scan → Deploy Manifest Update
-# ==============================================================
+
 
 name: Jerney DevSecOps Pipeline
 
@@ -23,11 +20,11 @@ env:
   FRONTEND_IMAGE: ghcr.io/${{ github.repository }}/jerney-frontend
 
 jobs:
-  # ==============================================================
+  
   # STAGE 1: Linting
-  # ==============================================================
+  
   lint:
-    name: "🔍 Lint Code"
+    name: "Lint Code"
     runs-on: ubuntu-latest
     continue-on-error: true
     strategy:
@@ -52,11 +49,11 @@ jobs:
         working-directory: ${{ matrix.component }}
         run: npm run lint
 
-  # ==============================================================
+  
   # STAGE 2: Software Composition Analysis (SCA) — Dependency Audit
-  # ==============================================================
+  
   sca:
-    name: "🛡️ Dependency Audit"
+    name: "Dependency Audit"
     runs-on: ubuntu-latest
     needs: lint
     strategy:
@@ -83,11 +80,11 @@ jobs:
         run: npm audit --audit-level=high || true
         # `|| true` to not fail on moderate — adjust in prod
 
-  # ==============================================================
+  
   # STAGE 3: Build & Push Container Images
-  # ==============================================================
+  
   build:
-    name: "🐳 Build ${{ matrix.component }}"
+    name: "Build ${{ matrix.component }}"
     runs-on: ubuntu-latest
     needs: sca
     permissions:
@@ -134,11 +131,11 @@ jobs:
           provenance: true
           sbom: true
 
-  # ==============================================================
+  
   # STAGE 4: Container Image Scanning (Trivy)
-  # ==============================================================
+  
   image-scan:
-    name: "🔬 Scan ${{ matrix.component }} Image"
+    name: "Scan ${{ matrix.component }} Image"
     runs-on: ubuntu-latest
     continue-on-error: true
     needs: build
@@ -164,11 +161,11 @@ jobs:
           severity: "CRITICAL,HIGH"
           timeout: "10m"
 
-  # ==============================================================
+  
   # STAGE 5: IaC Security Scan (Checkov) — Terraform + K8s
-  # ==============================================================
+  
   iac-scan:
-    name: "🏗️ IaC Security Scan"
+    name: "IaC Security Scan"
     runs-on: ubuntu-latest
     continue-on-error: true
     needs: lint
@@ -193,11 +190,11 @@ jobs:
           soft_fail: true  # Soft fail for K8s (some checks may not apply)
           output_format: cli
 
-  # ==============================================================
+  
   # STAGE 6: Dockerfile Lint (Hadolint)
-  # ==============================================================
+
   dockerfile-lint:
-    name: "📋 Dockerfile Lint"
+    name: "Dockerfile Lint"
     runs-on: ubuntu-latest
     continue-on-error: true
     strategy:
@@ -213,12 +210,12 @@ jobs:
           dockerfile: ${{ matrix.component }}/Dockerfile
           failure-threshold: warning
 
-  # ==============================================================
+  
   # STAGE 7: Update K8s Manifest with New Image Tag
   # Only runs on push to main (not on PRs)
-  # ==============================================================
+  
   update-manifest:
-    name: "🚀 Update K8s Manifest"
+    name: "Update K8s Manifest"
     runs-on: ubuntu-latest
     needs: [build, image-scan, iac-scan, dockerfile-lint]
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
@@ -246,7 +243,7 @@ jobs:
           BACKEND_LINE=$(awk '/- name: backend/{found=1} found && /image:/{print NR; exit}' "$BACKEND_FILE")
 
           if [ -z "$BACKEND_LINE" ]; then
-            echo "❌ Backend image line not found in $BACKEND_FILE"
+            echo "Backend image line not found in $BACKEND_FILE"
             exit 1
           fi
 
@@ -258,14 +255,14 @@ jobs:
           FRONTEND_LINE=$(awk '/- name: frontend/{found=1} found && /image:/{print NR; exit}' "$FRONTEND_FILE")
 
           if [ -z "$FRONTEND_LINE" ]; then
-            echo "❌ Frontend image line not found in $FRONTEND_FILE"
+            echo "Frontend image line not found in $FRONTEND_FILE"
             exit 1
           fi
 
           echo "Frontend image at line: ${FRONTEND_LINE}"
           sed -i "${FRONTEND_LINE}s|image:.*|image: ${FRONTEND_IMAGE}:${IMAGE_TAG}|" "$FRONTEND_FILE"
 
-          echo "✅ Updated images to tag: ${IMAGE_TAG}"
+          echo "Updated images to tag: ${IMAGE_TAG}"
           grep -n "image:" "$BACKEND_FILE" "$FRONTEND_FILE"
 
       - name: Commit and push manifest update
